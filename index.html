@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocietySync - Vardhaman Heights, Nagpur</title>
+  
+  <!-- Tailwind CSS CDN for Dashboard Widgets Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheet containing device chassis and custom styling -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <style>
+    /* Styling override to integrate Tailwind safely within glassmorphism */
+    .rwa-view-wrapper {
+      color: var(--text-primary);
+      font-size: 0.8rem;
+    }
+    .rwa-view-wrapper .bg-white {
+      background-color: var(--bg-card) !important;
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary) !important;
+    }
+    .rwa-view-wrapper h3, .rwa-view-wrapper h4, .rwa-view-wrapper font-semibold {
+      color: var(--text-primary) !important;
+    }
+    .rwa-view-wrapper text-gray-800, .rwa-view-wrapper .text-gray-800 {
+      color: var(--text-primary) !important;
+    }
+    .rwa-view-wrapper text-gray-500, .rwa-view-wrapper .text-gray-500 {
+      color: var(--text-muted) !important;
+    }
+    .rwa-view-wrapper text-gray-700, .rwa-view-wrapper .text-gray-700 {
+      color: var(--text-muted) !important;
+    }
+    .rwa-view-wrapper text-gray-400, .rwa-view-wrapper .text-gray-400 {
+      color: var(--text-dim) !important;
+    }
+    .rwa-view-wrapper .bg-gray-50 {
+      background-color: hsla(222, 47%, 4%, 0.4) !important;
+    }
+    .rwa-view-wrapper .border-gray-100, .rwa-view-wrapper .border-gray-200, .rwa-view-wrapper .divide-gray-100 {
+      border-color: var(--border-glass) !important;
+      border-bottom-color: var(--border-glass) !important;
+      divide-color: var(--border-glass) !important;
+    }
+    .rwa-view-wrapper th {
+      background-color: hsla(222, 47%, 5%, 0.7) !important;
+      color: var(--text-muted) !important;
+      border-bottom: 1px solid var(--border-glass) !important;
+    }
+    .rwa-view-wrapper td {
+      border-bottom: 1px solid var(--border-glass) !important;
+    }
+    .rwa-view-wrapper input {
+      background-color: hsla(222, 47%, 4%, 0.6) !important;
+      border-color: var(--border-glass) !important;
+      color: var(--text-primary) !important;
+    }
+    .rwa-view-wrapper input:focus {
+      border-color: var(--accent) !important;
+    }
+    .rwa-view-wrapper button.bg-indigo-600 {
+      background-color: var(--primary) !important;
+      color: white !important;
+    }
+    .rwa-view-wrapper button.bg-indigo-600:hover {
+      background-color: hsl(250, 89%, 75%) !important;
+    }
+    
+    /* keypads */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .keypad-input {
+      width: 100%;
+      background: hsla(222, 47%, 4%, 0.6);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      outline: none;
+      margin-bottom: 6px;
+    }
+    .keypad-input:focus {
+      border-color: var(--accent);
+    }
+    .keypad-btn {
+      background: hsla(217, 30%, 60%, 0.1);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      padding: 6px 0;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-fast);
+    }
+    .keypad-btn:hover {
+      background: hsla(217, 30%, 60%, 0.2);
+    }
+    /* Dropdown Menu Styles */
+    .dropdown-menu {
+      display: none;
+    }
+    .dropdown-menu.active {
+      display: flex !important;
+    }
+    .dropdown-menu .scenario-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+    /* Row hover override for RWA tables to maintain contrast */
+    .rwa-view-wrapper tr:hover {
+      background-color: var(--bg-card-hover) !important;
+    }
+    
+    @keyframes flash-red {
+      0% { background-color: rgba(220, 38, 38, 0.95); }
+      100% { background-color: rgba(127, 29, 29, 0.95); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header with logo and title -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-hotel"></i>
+        </div>
+        <div>
+          <div class="brand-logo-text">SocietySync</div>
+          <div class="brand-tagline" id="brand-tagline">Vardhaman Heights, Nagpur</div>
+        </div>
+      </div>
+
+      <!-- Society Selector Dropdown -->
+      <div class="society-select-container">
+        <select id="society-select" onchange="window.SocietyApp.changeActiveSociety(this.value)" class="bg-black/60 text-white border border-[var(--border-glass)] rounded-full px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)] cursor-pointer">
+          <option value="vardhaman" class="bg-slate-900 text-white">Vardhaman Heights (Wardha Road)</option>
+          <option value="radhey_krishna" class="bg-slate-900 text-white">Radhey Krishna (Manish Nagar)</option>
+        </select>
+      </div>
+      
+      <!-- Collapsible Menu Navigation -->
+      <div class="menu-container" style="position: relative; z-index: 100;">
+        <button class="menu-toggle-btn" onclick="toggleMenu()" style="padding: 8px 16px; border-radius: 20px; background: var(--primary-gradient); color: white; border: 1px solid var(--border-glass-active); font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px var(--primary-glow);">
+          <i class="fa-solid fa-bars"></i> Menu
+        </button>
+        <div id="dropdown-menu" class="dropdown-menu" style="display: none; position: absolute; top: calc(100% + 8px); right: 0; background: hsla(222, 47%, 8%, 0.95); backdrop-filter: blur(16px); border: 1px solid var(--border-glass-active); border-radius: var(--radius-md); padding: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); flex-direction: column; gap: 4px; min-width: 210px;">
+          <button class="scenario-btn active" onclick="selectMenuItem(1)">
+            <i class="fa-solid fa-microphone"></i> Guard Voice Entry
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(2)">
+            <i class="fa-solid fa-faucet-drip"></i> Water Tanker Audit
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(3)">
+            <i class="fa-solid fa-bullhorn"></i> RWA Broadcast Alert
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(4)">
+            <i class="fa-solid fa-robot"></i> AI Concierge
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(5)">
+            <i class="fa-solid fa-indian-rupee-sign"></i> UPI Reminder
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(6)">
+            <i class="fa-solid fa-sliders"></i> Adjust Audit Limits
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(7)">
+            <i class="fa-solid fa-toggle-on text-indigo-400"></i> SaaS Society Switch
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(8)">
+            <i class="fa-solid fa-circle-exclamation text-red-500"></i> SOS Panic Alarm
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(9)">
+            <i class="fa-solid fa-scale-balanced text-amber-500"></i> Treasury & Legal notice
+          </button>
+          <button class="scenario-btn" onclick="selectMenuItem(10)">
+            <i class="fa-solid fa-trash-can text-green-500"></i> Garbage Violation & Penalty
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dual Viewport Device Mockups -->
+    <main class="dual-viewport">
+      
+      <!-- LEFT PANEL: GUARD & RWA PORTAL (SocietySync App) -->
+      <div class="device-container">
+        <div class="device-title">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>SocietySync Gate & Admin Device</span>
+        </div>
+        <div class="device-mockup">
+          <div class="device-screen society-screen">
+            
+            <!-- Mobile App Title / Toggles header -->
+            <div class="app-header flex items-center justify-between pb-2 border-b border-[var(--border-glass)] mb-1">
+              <div class="app-user">
+                <div class="app-avatar" id="app-avatar-initials">VH</div>
+                <div class="app-user-info flex flex-col">
+                  <span id="app-user-title" style="display:none">Vardhaman Security</span>
+                  <select id="society-selector" onchange="window.SocietyApp.changeActiveSociety(this.value)" class="bg-black/60 border border-[var(--border-glass)] text-white text-[10px] rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-indigo-550 font-bold w-[120px]">
+                    <option value="vardhaman" selected>Vardhaman Heights</option>
+                    <option value="radheykrishna">Radhey Krishna</option>
+                  </select>
+                  <span class="app-user-role text-[10px]" id="app-user-subtitle">Gate 1 Office</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-[var(--border-glass)]">
+                <button onclick="window.SocietyApp.switchLeftTab('guard')" id="tab-btn-guard" class="px-2.5 py-1 rounded text-[10px] font-semibold text-gray-400 hover:text-white transition active">
+                  Guard
+                </button>
+                <button onclick="window.SocietyApp.switchLeftTab('rwa')" id="tab-btn-rwa" class="px-2.5 py-1 rounded text-[10px] font-semibold text-gray-400 hover:text-white transition">
+                  RWA Admin
+                </button>
+                <button onclick="window.SocietyApp.switchLeftTab('concierge')" id="tab-btn-concierge" class="px-2.5 py-1 rounded text-[10px] font-semibold text-gray-400 hover:text-white transition">
+                  AI Guide
+                </button>
+              </div>
+            </div>
+
+            <!-- VIEW 1: GUARD GATE OFFICE VOICE LOG -->
+            <div id="view-guard" class="space-y-3 relative">
+              <!-- SOS Alarm overlay -->
+              <div id="sos-alarm-overlay" class="absolute inset-0 bg-red-600/95 z-50 flex flex-col items-center justify-center p-4 text-center hidden rounded-xl" style="display: none; animation: flash-red 0.8s infinite alternate;">
+                <div class="text-white text-4xl mb-4 animate-bounce">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h2 class="text-white text-base font-bold uppercase tracking-wider mb-1">🚨 SOS PANIC ALARM 🚨</h2>
+                <p class="text-white text-[11px] mb-6 leading-normal">Emergency triggered by Flat B-203.<br>Immediate security response needed!</p>
+                <button onclick="window.SocietyApp.acknowledgeSOS()" class="px-5 py-2 bg-white text-red-700 font-bold rounded-lg shadow-lg hover:bg-gray-100 text-xs transition duration-150">
+                  Acknowledge & Dismiss
+                </button>
+              </div>
+
+              <!-- Voice mic card -->
+              <div class="glass-card voice-module" id="guard-voice-card">
+                <div class="card-title">
+                  <i class="fa-solid fa-circle-dot text-danger pulse"></i>
+                  <span>Gate Voice-Log Assistant</span>
+                </div>
+                
+                <div class="mic-section">
+                  <!-- Soundwave Visualizer -->
+                  <div class="wave-container" id="voice-wave">
+                    <div class="wave-bar" style="height: 12px;"></div>
+                    <div class="wave-bar" style="height: 24px;"></div>
+                    <div class="wave-bar" style="height: 38px;"></div>
+                    <div class="wave-bar" style="height: 18px;"></div>
+                    <div class="wave-bar" style="height: 28px;"></div>
+                    <div class="wave-bar" style="height: 34px;"></div>
+                    <div class="wave-bar" style="height: 15px;"></div>
+                    <div class="wave-bar" style="height: 25px;"></div>
+                    <div class="wave-bar" style="height: 36px;"></div>
+                    <div class="wave-bar" style="height: 20px;"></div>
+                    <div class="wave-bar" style="height: 10px;"></div>
+                  </div>
+                  
+                  <!-- Pulse Mic Button -->
+                  <button class="mic-button" id="voice-mic-btn">
+                    <i class="fa-solid fa-microphone"></i>
+                  </button>
+                </div>
+
+                <!-- Live Transcript Box -->
+                <div class="live-transcript" id="voice-transcript">
+                  "Tap mic to speak visitor entries..."
+                </div>
+
+                <!-- Extracted Fields Tags -->
+                <div class="voice-detected-tags" id="voice-tags">
+                  <span class="detected-tag"><i class="fa-solid fa-house"></i> Flat: <span id="tag-flat">B-203</span></span>
+                  <span class="detected-tag"><i class="fa-solid fa-truck-ramp-box"></i> Type: <span id="tag-type">Swiggy Delivery</span></span>
+                  <span class="detected-tag"><i class="fa-solid fa-user-tag"></i> Name: <span id="tag-name">Amit</span></span>
+                </div>
+              </div>
+
+              <!-- DPDP Consent Banner -->
+              <div class="glass-card bg-indigo-950/20 border border-blue-500/30 rounded-lg p-3 flex items-start gap-2">
+                <input type="checkbox" id="dpdp-consent-checkbox" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-500">
+                <label for="dpdp-consent-checkbox" class="text-[10px] text-gray-300 select-none cursor-pointer leading-tight">
+                  Consent received from visitor to process logs in compliance with India DPDP Act 2023
+                </label>
+              </div>
+
+              <!-- Numerical Keypad Fallback UI -->
+              <div class="glass-card">
+                <div class="card-title">
+                  <i class="fa-solid fa-keyboard text-accent"></i>
+                  <span>Manual Input Keypad (Fallback)</span>
+                </div>
+                
+                <div class="flex flex-col">
+                  <input type="text" id="keypad-flat-input" class="keypad-input" placeholder="Flat Number (e.g. B-203)">
+                  <input type="text" id="keypad-name-input" class="keypad-input" placeholder="Visitor Name">
+                  <input type="text" id="keypad-purpose-input" class="keypad-input" placeholder="Purpose (e.g. Delivery, Guest, Plumber)">
+                  
+                  <div class="keypad-grid mb-2">
+                    <button class="keypad-btn" onclick="document.getElementById('keypad-flat-input').value+='A-'">A-</button>
+                    <button class="keypad-btn" onclick="document.getElementById('keypad-flat-input').value+='B-'">B-</button>
+                    <button class="keypad-btn" onclick="document.getElementById('keypad-flat-input').value=''">CLR</button>
+                  </div>
+
+                  <button id="keypad-verify-btn" class="w-full py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs font-bold rounded-lg shadow transition">
+                    Verify & Send WhatsApp Pass Request
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 2: RWA ADMIN OPERATIONS PANEL -->
+            <div id="view-rwa" class="space-y-3 overflow-y-auto pr-1 rwa-view-wrapper flex-grow" style="display: none;">
+              <!-- Quick Stats Container -->
+              <div id="stats-container" class="space-y-2"></div>
+              
+              <!-- Anomaly SVG Meters -->
+              <div class="grid grid-cols-1 gap-2" id="meters-row">
+                <div id="water-anomaly-meter-container"></div>
+                <div id="diesel-expenditure-meter-container"></div>
+              </div>
+
+              <!-- Water Tanker verification logs -->
+              <div id="tankers-container"></div>
+
+              <!-- Generator Diesel log -->
+              <div id="diesel-container"></div>
+
+              <!-- RWA Settings Panel -->
+              <div class="glass-card mt-3">
+                <div class="card-title">
+                  <i class="fa-solid fa-sliders text-accent"></i>
+                  <span>RWA Audit Settings</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label class="block text-[10px] text-gray-400 mb-0.5">Min Tanker Decant (Mins)</label>
+                    <input type="number" id="settings-tanker-duration" class="w-full bg-black/40 border border-[var(--border-glass)] rounded px-2 py-1 text-white text-[11px]" value="30">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-gray-400 mb-0.5">Max Shortage Ratio (%)</label>
+                    <input type="number" id="settings-shortage-ratio" class="w-full bg-black/40 border border-[var(--border-glass)] rounded px-2 py-1 text-white text-[11px]" value="20">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-gray-400 mb-0.5">Safe Hours Start</label>
+                    <input type="text" id="settings-safe-start" class="w-full bg-black/40 border border-[var(--border-glass)] rounded px-2 py-1 text-white text-[11px]" value="06:00">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-gray-400 mb-0.5">Safe Hours End</label>
+                    <input type="text" id="settings-safe-end" class="w-full bg-black/40 border border-[var(--border-glass)] rounded px-2 py-1 text-white text-[11px]" value="22:00">
+                  </div>
+                </div>
+                <div class="text-xs">
+                  <label class="block text-[10px] text-gray-400 mb-0.5">Gen Fuel Rate Cap (L/hr)</label>
+                  <input type="number" step="0.1" id="settings-fuel-rate-cap" class="w-full bg-black/40 border border-[var(--border-glass)] rounded px-2 py-1 text-white text-[11px]" value="10.0">
+                </div>
+                <button onclick="window.SocietyApp.saveRWASettings()" class="w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-semibold transition">
+                  Save Audit Rules
+                </button>
+              </div>
+
+              <!-- Directory Views Section -->
+              <div id="directory-tab-wrapper" class="space-y-3 mt-4">
+                <div class="flex items-center justify-between pb-1 border-b border-[var(--border-glass)] px-1">
+                  <div class="text-[10px] font-bold text-gray-300 uppercase tracking-wider">
+                    <i class="fa-solid fa-folder-open text-accent"></i> Directory Tab
+                  </div>
+                  <div class="flex flex-wrap gap-1 bg-black/40 p-0.5 rounded border border-[var(--border-glass)]">
+                    <button id="dir-toggle-residents" onclick="window.SocietyApp.switchDirectoryView('residents')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-white bg-indigo-600 transition active">
+                      Residents
+                    </button>
+                    <button id="dir-toggle-trust" onclick="window.SocietyApp.switchDirectoryView('trust')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Trust
+                    </button>
+                    <button id="dir-toggle-attendance" onclick="window.SocietyApp.switchDirectoryView('attendance')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Attendance
+                    </button>
+                    <button id="dir-toggle-marketplace" onclick="window.SocietyApp.switchDirectoryView('marketplace')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Marketplace
+                    </button>
+                    <button id="dir-toggle-vendor-audits" onclick="window.SocietyApp.switchDirectoryView('vendor-audits')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Vendor Audits
+                    </button>
+                    <button id="dir-toggle-treasury" onclick="window.SocietyApp.switchDirectoryView('treasury')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Treasury
+                    </button>
+                    <button id="dir-toggle-waste" onclick="window.SocietyApp.switchDirectoryView('waste')" class="px-1.5 py-0.5 rounded text-[9px] font-semibold text-gray-400 hover:text-white transition">
+                      Waste Logs
+                    </button>
+                  </div>
+                </div>
+                
+                <div id="residents-container"></div>
+                <div id="trust-directory-container" style="display: none;"></div>
+                <div id="helper-attendance-container" style="display: none;"></div>
+                <div id="marketplace-container" style="display: none;"></div>
+                <div id="vendor-audits-container" style="display: none;"></div>
+                <div id="treasury-container" style="display: none;"></div>
+                <div id="waste-container" style="display: none;"></div>
+              </div>
+
+              <!-- Maintenance Fee Defaulters -->
+              <div id="defaulters-container"></div>
+
+              <!-- Rules Threshold Configuration -->
+              <div id="rules-config-container"></div>
+            </div>
+
+            <!-- VIEW 3: AI CONCIERGE RESIDENT ASSISTANT -->
+            <div id="view-concierge" class="flex flex-col flex-grow justify-between overflow-hidden" style="display: none; height: 100%;">
+              <!-- Chatbox History -->
+              <div class="ai-chat-history flex-grow overflow-y-auto space-y-3 pr-1 py-1" id="ai-chat-container">
+                <div class="ai-msg bot">
+                  🤖 Welcome to the **Vardhaman Heights AI Concierge**. Ask me about rules, directories, plumber contacts, or water anomaly flags!
+                </div>
+              </div>
+
+              <!-- Suggestions Quick chips -->
+              <div class="pt-2 border-t border-[var(--border-glass)] mb-2">
+                <div class="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto">
+                  <button onclick="window.SocietyApp.submitConciergeQuery('Show plumbers')" class="text-[10px] bg-indigo-950/60 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-900/60 font-semibold text-left">🚰 Plumbers</button>
+                  <button onclick="window.SocietyApp.submitConciergeQuery('Who lives in B-203?')" class="text-[10px] bg-indigo-950/60 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-900/60 font-semibold text-left">🏠 B-203 Resident?</button>
+                  <button onclick="window.SocietyApp.submitConciergeQuery('Show water anomalies')" class="text-[10px] bg-indigo-950/60 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-900/60 font-semibold text-left">💧 Water anomalies</button>
+                  <button onclick="window.SocietyApp.submitConciergeQuery('Show rules for maids')" class="text-[10px] bg-indigo-950/60 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-900/60 font-semibold text-left">📜 Rules for maids</button>
+                  <button onclick="window.SocietyApp.submitConciergeQuery('Show diesel generator consumption')" class="text-[10px] bg-indigo-950/60 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-900/60 font-semibold text-left">⛽ Generator fuel logs</button>
+                </div>
+              </div>
+
+              <!-- Typing Query Input Area -->
+              <form id="ai-concierge-form" class="ai-input-area border-t border-[var(--border-glass)] pt-2 pb-1">
+                <input type="text" id="ai-input-field" class="ai-input flex-grow text-xs" placeholder="Ask AI Concierge...">
+                <button type="submit" class="ai-send-btn flex-shrink-0">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: RESIDENT MOBILE SIMULATOR (WhatsApp Chat Log) -->
+      <div class="device-container">
+        <div class="device-title">
+          <i class="fa-brands fa-whatsapp text-success"></i>
+          <span>Resident WhatsApp Alert System</span>
+        </div>
+        <div class="device-mockup">
+          <div class="device-screen whatsapp-screen">
+            
+            <!-- WhatsApp Header -->
+            <div class="wa-header">
+              <div class="wa-contact-info">
+                <div class="wa-avatar">
+                  <i class="fa-solid fa-building-shield" style="font-size: 1.15rem; color: #a0aec0;"></i>
+                </div>
+                <div class="wa-contact-details">
+                  <span class="wa-contact-name text-xs font-bold" id="wa-chat-title">SocietySync Alerts</span>
+                  <span class="wa-status text-[9px] text-gray-400" id="wa-chat-status">Vardhaman Heights Gate Office</span>
+                </div>
+              </div>
+              <div class="wa-actions text-xs text-gray-400 space-x-3">
+                <i class="fa-solid fa-video"></i>
+                <i class="fa-solid fa-phone"></i>
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+              </div>
+            </div>
+
+            <!-- WhatsApp Chat Body / Scrollable logs -->
+            <div class="wa-chat-body" id="wa-chat-body">
+              <div class="wa-date-divider">Today</div>
+              
+              <!-- Chat logs populated dynamically -->
+              <div id="wa-messages-container" style="display: flex; flex-direction: column; gap: 12px; width: 100%;"></div>
+            </div>
+
+            <!-- WhatsApp Bottom input frame (static decoration) -->
+            <div class="wa-input-container">
+              <div class="wa-input-box text-xs">
+                <i class="fa-regular fa-face-smile"></i>
+                <span id="wa-input-placeholder">Resident replies via buttons...</span>
+                <i class="fa-solid fa-paperclip"></i>
+              </div>
+              <div class="wa-mic-btn">
+                <i class="fa-solid fa-microphone"></i>
+              </div>
+            </div>
+
+            <!-- GPay Modal Overlay -->
+            <div id="gpay-modal" class="absolute inset-0 bg-black/90 z-50 flex flex-col justify-between p-4" style="display: none;">
+              <!-- GPay Header -->
+              <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-blue-400 font-bold text-xs">GPay</span>
+                  <span class="text-[9px] text-gray-500">Secure UPI Payment</span>
+                </div>
+                <button onclick="window.SocietyApp.closeGPayModal()" class="text-gray-400 hover:text-white text-xs px-1">✕</button>
+              </div>
+              
+              <!-- GPay Body -->
+              <div class="flex-grow flex flex-col items-center justify-center space-y-3 py-2 text-center">
+                <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-md">
+                  VH
+                </div>
+                <div>
+                  <div class="text-[11px] text-gray-400">Paying Vardhaman Heights RWA</div>
+                  <div class="text-[9px] text-gray-500 font-mono">vh-rwa@okaxis</div>
+                  <div class="text-xl font-bold text-white mt-1" id="gpay-amount-display">₹4,500.00</div>
+                </div>
+                
+                <div class="w-full max-w-[180px]">
+                  <label class="block text-[9px] text-gray-500 mb-1">ENTER 4-DIGIT UPI PIN</label>
+                  <input type="password" id="gpay-pin-input" readonly class="w-full bg-gray-900 border border-gray-800 rounded py-1 text-center text-white font-mono tracking-widest text-base" placeholder="••••">
+                  
+                  <!-- GPay Pin Keypad -->
+                  <div class="grid grid-cols-3 gap-1 mt-2 text-white">
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('1')">1</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('2')">2</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('3')">3</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('4')">4</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('5')">5</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('6')">6</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('7')">7</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('8')">8</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('9')">9</button>
+                    <button class="bg-red-950 text-red-400 hover:bg-red-900 py-1 rounded text-[9px]" onclick="window.SocietyApp.gpayClearPin()">CLR</button>
+                    <button class="bg-gray-800 hover:bg-gray-700 py-1 rounded text-xs" onclick="window.SocietyApp.gpayPressPin('0')">0</button>
+                    <button class="bg-green-950 text-green-400 hover:bg-green-900 py-1 rounded text-[9px]" onclick="window.SocietyApp.gpaySubmitPayment()">OK</button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- GPay Footer -->
+              <div class="text-center text-[8px] text-gray-650 mt-1">
+                Secure UPI payment powered by NPCI
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Footer Info -->
+    <footer>
+      SocietySync Nagpur Portfolio Simulator &copy; 2026. Made with Vanilla CSS, HSL Tokens and Web Speech API.
+    </footer>
+  </div>
+
+  <!-- Load Database and Helper script dependencies -->
+  <script src="js/data.js"></script>
+  <script src="js/concierge.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/app.js"></script>
+  
+  <!-- Collapsible Menu Toggles script -->
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById("dropdown-menu");
+      if (menu) {
+        menu.classList.toggle("active");
+      }
+    }
+    
+    function selectMenuItem(idx) {
+      if (window.SocietyApp) {
+        window.SocietyApp.switchScenario(idx);
+      }
+      const menu = document.getElementById("dropdown-menu");
+      if (menu) {
+        menu.classList.remove("active");
+      }
+    }
+    
+    // Close the dropdown if clicking outside of the dropdown container
+    document.addEventListener("click", function(event) {
+      const menu = document.getElementById("dropdown-menu");
+      const toggleBtn = document.querySelector(".menu-toggle-btn");
+      if (menu && menu.classList.contains("active") && !menu.contains(event.target) && !toggleBtn.contains(event.target)) {
+        menu.classList.remove("active");
+      }
+    });
+  </script>
+</body>
+</html>
